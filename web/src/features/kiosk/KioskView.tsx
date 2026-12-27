@@ -164,6 +164,8 @@ export function KioskView({ onExit }: { onExit: () => void }) {
     setOptimistic((prev) => ({ ...prev, [m.id]: !undoing }))
     // Paint the result now, ahead of the request — the tap itself is the confirmation.
     show(undoing ? 'undone' : 'ok', m.name)
+    // The search was for this person; hand the next one an empty box and the full list.
+    setSearch('')
     try {
       if (entry?.id != null) {
         await removeAttendance(entry.id)
