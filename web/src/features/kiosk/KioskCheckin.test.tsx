@@ -57,11 +57,14 @@ function deferred<T>() {
   return { promise, resolve, reject }
 }
 
-async function renderKiosk(log: { id?: number; memberId?: string; name: string; date: string }[] = []) {
+async function renderKiosk(
+  log: { id?: number; memberId?: string; name: string; date: string }[] = [],
+  members: Member[] = [철수],
+) {
   const { getRoster } = await import('../../lib/api')
   ;(getRoster as ReturnType<typeof vi.fn>).mockResolvedValue({
     role: 'welcoming',
-    members: [철수],
+    members,
     log: log.map((e) => ({ group: '대학부', subgroup: '1동산', time: '10:00', ts: 0, ...e })),
   })
   const { KioskView } = await import('./KioskView')
@@ -144,6 +147,39 @@ describe('KioskView tile check-in', () => {
 
     expect(memberCheckin).toHaveBeenCalledTimes(1)
     call.resolve({ status: 'ok' })
+  })
+
+  it('empties the search box once someone is picked, before the request answers', async () => {
+    const { memberCheckin } = await import('../../lib/api')
+    const call = deferred<{ status: 'ok' }>()
+    ;(memberCheckin as ReturnType<typeof vi.fn>).mockReturnValue(call.promise)
+    const 영희: Member = { ...철수, id: 'm2', name: '이영희' }
+    await renderKiosk([], [철수, 영희])
+    const search = screen.getByRole('textbox')
+
+    await userEvent.type(search, '철수')
+    expect(screen.queryByRole('button', { name: '이영희' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '김철수' }))
+
+    expect(memberCheckin).toHaveBeenCalledWith('m1')
+    expect(search).toHaveValue('')
+    // The next person gets the whole list back, not the last person's results.
+    expect(screen.getByRole('button', { name: '이영희' })).toBeInTheDocument()
+
+    call.resolve({ status: 'ok' })
+  })
+
+  it('empties the search box when the pick is an undo, too', async () => {
+    const { removeAttendance } = await import('../../lib/api')
+    ;(removeAttendance as ReturnType<typeof vi.fn>).mockResolvedValue({ status: 'ok' })
+    const tile = await renderKiosk([{ id: 7, memberId: 'm1', name: '김철수', date: today }])
+    const search = screen.getByRole('textbox')
+
+    await userEvent.type(search, '철수')
+    await userEvent.click(tile)
+
+    expect(removeAttendance).toHaveBeenCalledWith(7)
+    expect(search).toHaveValue('')
   })
 })
 

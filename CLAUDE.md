@@ -637,6 +637,8 @@ live** at https://shrlak.github.io/kccp-attendance/.
 - **정렬은 `Intl.Collator('ko')`로 고정한다** — 기본 `localeCompare`는 기기 언어를 따라서,
   영어로 설정된 태블릿에서는 영문 이름이 한글보다 앞에 섰다. 'ko'면 어디서든 한글 가나다가
   먼저, 영문 이름이 그 뒤다.
+- **이름을 누르면 검색창이 비워진다** (`tap`, 출석·취소 모두) — 검색어는 방금 그 사람의 것이라,
+  남아 있으면 다음 사람이 지우는 일부터 해야 한다.
 
 ## 칩 줄 — 부서 · 동산 · 처지 · 학교 (`filters.ts` · `GroupFilter.tsx` · `TraitFilter.tsx` · `AdminMembers.tsx` · `AdminNewFamily.tsx`)
 - **위에서 아래로 좁혀 간다**: 부서(전체 · 대학부 · 청년부 · 부서 미기재) → **동산**(전체 ·
